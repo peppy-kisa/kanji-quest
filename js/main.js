@@ -24,6 +24,8 @@ function updateTopScreen() {
     const d = quest.data;
     const s = GameStorage.heroStats(d);
     document.getElementById('top-hero').innerHTML = heroSVG(d.equipped);
+    document.getElementById('top-power').textContent = s.power.toLocaleString();
+    setAuraClass(document.querySelector('.hero-window'), bestRarity(d.equipped));
     document.getElementById('hero-name').textContent = d.heroName;
     document.getElementById('hero-level').textContent = `Lv.${d.level}`;
     document.getElementById('stat-hp').textContent = s.maxHp;
@@ -39,6 +41,24 @@ function updateTopScreen() {
     document.getElementById('item-count').textContent = `${Object.keys(d.inventory).length} / ${Object.keys(ITEMS).length}`;
     document.getElementById('title-badge').classList.toggle('hidden', !d.cleared);
     document.getElementById('sound-button').textContent = d.sound ? '🔊 おと ON' : '🔇 おと OFF';
+}
+
+function setAuraClass(el, best) {
+    if (!el) return;
+    el.classList.remove('aura-1', 'aura-2', 'aura-3', 'aura-4');
+    if (best) el.classList.add(`aura-${best}`);
+}
+
+// すうじが いきおいよく かわる
+function countUp(el, from, to, ms = 700) {
+    const start = performance.now();
+    const step = now => {
+        const t = Math.min(1, (now - start) / ms);
+        const v = Math.round(from + (to - from) * (1 - Math.pow(1 - t, 3)));
+        el.textContent = v.toLocaleString();
+        if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
 }
 
 function renameHero() {
@@ -112,8 +132,10 @@ function showMap() {
 
 // ---------- そうび ----------
 let currentEquipSlot = 'weapon';
+let lastEquipPower = null;
 
 function showEquip() {
+    lastEquipPower = null;
     renderEquip();
     quest.switchScreen('equip-screen');
 }
@@ -121,9 +143,23 @@ function showEquip() {
 function renderEquip() {
     const d = quest.data;
     const s = GameStorage.heroStats(d);
-    document.getElementById('equip-hero').innerHTML = heroSVG(d.equipped);
+    const heroEl = document.getElementById('equip-hero');
+    heroEl.innerHTML = heroSVG(d.equipped);
+    setAuraClass(document.querySelector('.equip-top'), bestRarity(d.equipped));
     document.getElementById('equip-stats').innerHTML =
-        `<div>❤️ HP <b>${s.maxHp}</b></div><div>⚔️ こうげき <b>${s.atk}</b></div><div>🛡️ ぼうぎょ <b>${s.def}</b></div>`;
+        `<div class="power-box"><span class="power-label">せんとうりょく</span><span id="equip-power" class="power-value">${s.power.toLocaleString()}</span></div>
+         <div>❤️ HP <b>${s.maxHp}</b></div><div>⚔️ こうげき <b>${s.atk}</b></div><div>🛡️ ぼうぎょ <b>${s.def}</b></div>`;
+    if (lastEquipPower !== null && lastEquipPower !== s.power) {
+        countUp(document.getElementById('equip-power'), lastEquipPower, s.power);
+        const diff = s.power - lastEquipPower;
+        const pop = document.createElement('div');
+        pop.className = 'power-pop ' + (diff > 0 ? 'up' : 'down');
+        pop.textContent = (diff > 0 ? '▲ +' : '▼ ') + diff.toLocaleString();
+        document.querySelector('.equip-top').appendChild(pop);
+        setTimeout(() => pop.remove(), 1400);
+        heroEl.classList.remove('equip-flash'); void heroEl.offsetWidth; heroEl.classList.add('equip-flash');
+    }
+    lastEquipPower = s.power;
 
     const slotsEl = document.getElementById('equip-slots');
     slotsEl.innerHTML = '';
@@ -131,7 +167,7 @@ function renderEquip() {
         const id = d.equipped[slot];
         const btn = document.createElement('button');
         btn.className = 'slot-tab' + (slot === currentEquipSlot ? ' active' : '') + (id ? ` rarity-${ITEMS[id].rarity}` : '');
-        btn.innerHTML = `<div class="slot-icon">${id ? itemIconSVG(id) : `<span class="slot-empty">${SLOTS[slot].icon}</span>`}</div>
+        btn.innerHTML = `${id ? rarityBadge(ITEMS[id].rarity) : ''}<div class="slot-icon">${id ? itemIconSVG(id) : `<span class="slot-empty">${SLOTS[slot].icon}</span>`}</div>
             <div class="slot-name">${SLOTS[slot].name}</div>`;
         btn.addEventListener('click', () => { currentEquipSlot = slot; sfx.play('select'); renderEquip(); });
         slotsEl.appendChild(btn);
@@ -157,16 +193,16 @@ function renderEquip() {
         const plus = d.inventory[id];
         const st = itemStats(id, plus);
         const isOn = id === current;
-        const diff = (st.atk - curStats.atk) + (st.def - curStats.def);
+        const diff = itemPower(st) - itemPower(curStats);
         const diffText = isOn ? '<span class="equipped-tag">そうびちゅう</span>'
-            : `<span class="diff ${diff > 0 ? 'up' : diff < 0 ? 'down' : ''}">${diff > 0 ? '▲+' + diff : diff < 0 ? '▼' + diff : '±0'}</span>`;
+            : `<span class="diff ${diff > 0 ? 'up' : diff < 0 ? 'down' : ''}">${diff > 0 ? '▲+' + diff : diff < 0 ? '▼' + diff : '±0'}</span><span class="diff-label">せんとうりょく</span>`;
         const card = document.createElement('button');
         card.className = `item-card rarity-${it.rarity}` + (isOn ? ' on' : '');
         card.innerHTML = `
             <div class="item-icon">${itemIconSVG(id)}</div>
             <div class="item-body">
                 <div class="item-name">${it.name}${plus ? ` <span class="plus">+${plus}</span>` : ''}</div>
-                <div class="item-rarity" style="color:${RARITIES[it.rarity].color}">${RARITIES[it.rarity].stars} ${RARITIES[it.rarity].name}</div>
+                <div class="item-rarity">${rarityBadge(it.rarity)} <span style="color:${RARITIES[it.rarity].color}">${RARITIES[it.rarity].stars}</span></div>
                 <div class="item-stats">${statText(st)}</div>
             </div>
             <div class="item-diff">${diffText}</div>`;
@@ -209,8 +245,8 @@ function renderBook() {
                     const it = ITEMS[id];
                     const owned = d.inventory[id] !== undefined;
                     const cell = document.createElement('div');
-                    cell.className = `book-cell rarity-${r}` + (owned ? '' : ' unknown');
-                    cell.innerHTML = `<div class="book-icon">${itemIconSVG(id)}</div>
+                    cell.className = 'book-cell' + (owned ? ` rarity-${r}` : ' unknown');
+                    cell.innerHTML = `${owned ? rarityBadge(r) : ''}<div class="book-icon">${itemIconSVG(id, '', { still: !owned })}</div>
                         <div class="book-name">${owned ? it.name + (d.inventory[id] ? ` +${d.inventory[id]}` : '') : '？？？'}</div>`;
                     cell.title = owned ? `${it.name} ${statText(itemStats(id, d.inventory[id]))}` : '？？？';
                     grid.appendChild(cell);

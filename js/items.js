@@ -1,10 +1,10 @@
 // ===== ゲームの せってい データ（エリア・モンスター・そうび） =====
 
 const RARITIES = {
-    1: { name: 'ノーマル', stars: '★', color: '#b8c0cc' },
-    2: { name: 'レア', stars: '★★', color: '#4fa8ff' },
-    3: { name: 'エピック', stars: '★★★', color: '#c066ff' },
-    4: { name: 'レジェンド', stars: '★★★★', color: '#ffc83d' }
+    1: { name: 'ノーマル', label: 'N', stars: '★', color: '#b8c0cc' },
+    2: { name: 'レア', label: 'R', stars: '★★', color: '#4fa8ff' },
+    3: { name: 'エピック', label: 'SR', stars: '★★★', color: '#c066ff' },
+    4: { name: 'レジェンド', label: 'SSR', stars: '★★★★', color: '#ffc83d' }
 };
 
 const SLOTS = {
@@ -141,10 +141,20 @@ function itemStats(itemId, plus = 0) {
     return { atk: bonus(it.atk), def: bonus(it.def) };
 }
 
+// そうび 1こ ぶんの せんとうりょく
+function itemPower(s) {
+    return s.atk * 10 + s.def * 8;
+}
+
+// N / R / SR / SSR の バッジ
+function rarityBadge(r) {
+    return `<span class="rbadge r${r}">${RARITIES[r].label}</span>`;
+}
+
 // ===== アイコン（SVG を プログラムで えがく） =====
 let svgUid = 0;
 
-function itemIconSVG(itemId, extraAttrs = '') {
+function itemIconSVG(itemId, extraAttrs = '', opts = {}) {
     const it = ITEMS[itemId];
     if (!it) return '';
     const c = TIER_COLORS[it.tier][it.rarity - 1];
@@ -257,7 +267,80 @@ function itemIconSVG(itemId, extraAttrs = '') {
                 <path d="M32 12 L37 26 L52 26 L40 35 L45 50 L32 41 L19 50 L24 35 L12 26 L27 26 Z" fill="${G}" ${stroke}/>`;
         }
     }
-    return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" ${extraAttrs}>${grad}${body}</svg>`;
+    const r = it.rarity;
+    const rc = RARITIES[r].color;
+    const anim = opts.still !== true;
+    // レア度に おうじた ひかり
+    const glowDef = r >= 2 ? `
+        <filter id="${uid}f" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur in="SourceAlpha" stdDeviation="${[0, 0, 1.6, 2.4, 3.2][r]}" result="b"/>
+            <feFlood flood-color="${rc}" flood-opacity="${r === 4 ? 1 : 0.85}"/>
+            <feComposite in2="b" operator="in" result="g"/>
+            <feMerge><feMergeNode in="g"/>${r >= 3 ? '<feMergeNode in="g"/>' : ''}<feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <radialGradient id="${uid}a" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" stop-color="${rc}" stop-opacity="${r === 4 ? 0.75 : 0.5}"/>
+            <stop offset="1" stop-color="${rc}" stop-opacity="0"/>
+        </radialGradient>` : '';
+    let back = '';
+    if (r >= 2 && !opts.onHero) {
+        back = `<circle cx="32" cy="32" r="31" fill="url(#${uid}a)"/>`;
+        if (r === 4 && anim) {
+            const rays = [0, 45, 90, 135].map(a => `<path d="M32 32 L29 0 L35 0 Z M32 32 L29 64 L35 64 Z" transform="rotate(${a} 32 32)"/>`).join('');
+            back += `<g fill="${rc}" opacity=".35">${rays}<animateTransform attributeName="transform" type="rotate" from="0 32 32" to="360 32 32" dur="9s" repeatCount="indefinite"/></g>`;
+        }
+    }
+    const fx = r >= 2 && anim ? elementParticles(it.tier, r, opts.onHero) : '';
+    const sparkles = r >= 3 && anim ? sparkleStars(r) : '';
+    const glowAttr = r >= 2 ? `filter="url(#${uid}f)"` : '';
+    return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" overflow="visible" ${extraAttrs}>${grad}<defs>${glowDef}</defs>${back}<g ${glowAttr}>${body}</g>${fx}${sparkles}</svg>`;
+}
+
+// キラキラ（4つの とげの ほし）
+function sparkleStar(x, y, s, delay, color = '#fff') {
+    return `<g transform="translate(${x} ${y})"><path d="M0 ${-s} Q0 0 ${s} 0 Q0 0 0 ${s} Q0 0 ${-s} 0 Q0 0 0 ${-s} Z" fill="${color}" opacity="0">
+        <animate attributeName="opacity" values="0;1;0" dur="1.8s" begin="${delay}s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="scale" values="0.3;1.2;0.3" dur="1.8s" begin="${delay}s" repeatCount="indefinite"/></path></g>`;
+}
+function sparkleStars(rarity) {
+    const pts = [[10, 12, 5, 0], [54, 18, 4, 0.6], [50, 54, 5, 1.1], [14, 50, 3.5, 0.3]];
+    const use = rarity === 4 ? pts : pts.slice(0, 2);
+    return use.map(([x, y, s, d]) => sparkleStar(x, y, s, d, rarity === 4 ? '#fffbe0' : '#ffffff')).join('');
+}
+
+// エリアごとの ぞくせいエフェクト（かぜ・は・こおり・ほのお・かみなり）
+function elementParticles(tier, rarity, onHero) {
+    const shapes = {
+        1: '<circle r="2.2" fill="#fff3b0"/>',
+        2: '<ellipse rx="3.2" ry="1.6" fill="#7dff9a" transform="rotate(-30)"/>',
+        3: '<path d="M0 -3.5 L2.2 0 L0 3.5 L-2.2 0 Z" fill="#dff6ff" stroke="#8fe3ff" stroke-width=".6"/>',
+        4: '<path d="M0 -4 C2.6 -1 2.6 2.5 0 3.5 C-2.6 2.5 -2.6 -1 0 -4 Z" fill="#ffb03d" stroke="#ff4a1a" stroke-width=".6"/>',
+        5: '<path d="M1 -4.5 L-2 0.5 L0.4 0.5 L-1 4.5 L2.4 -1 L0 -1 Z" fill="#fff36a" stroke="#c066ff" stroke-width=".6"/>'
+    };
+    const count = onHero ? rarity - 1 : rarity;
+    const xs = [16, 46, 30, 8, 56];
+    let out = '';
+    for (let i = 0; i < count; i++) {
+        const dur = 1.6 + (i % 3) * 0.4;
+        const delay = (i * 0.45).toFixed(2);
+        out += `<g transform="translate(${xs[i]} ${50 - (i % 2) * 8})"><g opacity="0">${shapes[tier]}
+            <animateTransform attributeName="transform" type="translate" values="0 0; ${i % 2 ? 4 : -4} -26" dur="${dur}s" begin="${delay}s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0;1;1;0" dur="${dur}s" begin="${delay}s" repeatCount="indefinite"/></g></g>`;
+    }
+    return out;
+}
+
+// そうびの なかで いちばん たかい レア度
+function bestRarity(equipped) {
+    let best = 0;
+    SLOT_ORDER.forEach(slot => {
+        const id = equipped && equipped[slot];
+        if (id && ITEMS[id]) best = Math.max(best, ITEMS[id].rarity);
+    });
+    return best;
+}
+function legendCount(equipped) {
+    return SLOT_ORDER.filter(slot => equipped && equipped[slot] && ITEMS[equipped[slot]] && ITEMS[equipped[slot]].rarity === 4).length;
 }
 
 // ゆうしゃの すがた（そうびが みためにも はんえいされる）
@@ -265,12 +348,61 @@ function heroSVG(equipped) {
     const place = (slot, x, y, size) => {
         const id = equipped && equipped[slot];
         if (!id) return '';
-        return itemIconSVG(id, `x="${x}" y="${y}" width="${size}" height="${size}"`);
+        return itemIconSVG(id, `x="${x}" y="${y}" width="${size}" height="${size}"`, { onHero: true });
     };
     const hasArmor = equipped && equipped.armor;
     const hasHelmet = equipped && equipped.helmet;
-    return `<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg" class="hero-svg">
-        <path d="M34 44 L66 44 L76 108 L24 108 Z" fill="#b3202a" stroke="#1a1030" stroke-width="2"/>
+    const best = bestRarity(equipped);
+    const legends = legendCount(equipped);
+    const uid = `h${++svgUid}`;
+    const c = best ? RARITIES[best].color : '#ffffff';
+
+    // うしろの オーラ
+    let aura = '';
+    if (best >= 2) {
+        aura += `<defs><radialGradient id="${uid}a" cx="0.5" cy="0.5" r="0.5">
+                <stop offset="0" stop-color="${c}" stop-opacity="${best === 4 ? 0.8 : 0.55}"/>
+                <stop offset="0.6" stop-color="${c}" stop-opacity="0.2"/>
+                <stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs>
+            <ellipse cx="70" cy="72" rx="62" ry="70" fill="url(#${uid}a)">
+                <animate attributeName="opacity" values=".7;1;.7" dur="2.4s" repeatCount="indefinite"/></ellipse>`;
+    }
+    if (best >= 3) {
+        const n = best === 4 ? 12 : 8;
+        let rays = '';
+        for (let i = 0; i < n; i++) rays += `<path d="M70 72 L66 -10 L74 -10 Z" transform="rotate(${(360 / n) * i} 70 72)"/>`;
+        aura += `<g fill="${c}" opacity="${best === 4 ? 0.32 : 0.22}">${rays}
+            <animateTransform attributeName="transform" type="rotate" from="0 70 72" to="360 70 72" dur="${best === 4 ? 10 : 16}s" repeatCount="indefinite"/></g>`;
+    }
+    // あしもとの まほうじん
+    let circle = '';
+    if (best >= 2) {
+        circle = `<g transform="translate(70 140) scale(1 .28)">
+            <g><circle r="46" fill="none" stroke="${c}" stroke-width="3" stroke-dasharray="10 5" opacity=".9"/>
+            <circle r="36" fill="none" stroke="${c}" stroke-width="2" opacity=".7"/>
+            ${best >= 3 ? `<path d="M0 -36 L31 18 L-31 18 Z M0 36 L31 -18 L-31 -18 Z" fill="none" stroke="${c}" stroke-width="2" opacity=".8"/>` : ''}
+            <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="8s" repeatCount="indefinite"/></g></g>`;
+    }
+    // たちのぼる ひかりの つぶ
+    let rise = '';
+    const pc = best >= 2 ? 2 + best + legends * 2 : 0;
+    for (let i = 0; i < pc; i++) {
+        const x = 22 + ((i * 37) % 96);
+        const dur = 2 + (i % 4) * 0.5;
+        rise += `<circle cx="${x}" cy="140" r="${1.2 + (i % 3) * 0.6}" fill="${i % 3 === 0 ? '#ffffff' : c}" opacity="0">
+            <animate attributeName="cy" values="140;20" dur="${dur}s" begin="${(i * 0.37).toFixed(2)}s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0;1;0" dur="${dur}s" begin="${(i * 0.37).toFixed(2)}s" repeatCount="indefinite"/></circle>`;
+    }
+    const front = legends >= 1
+        ? [[24, 30, 5, 0], [118, 46, 4, 0.7], [112, 110, 5, 1.2], [30, 100, 3.5, 0.4]].slice(0, 1 + legends).map(([x, y, s, d]) => sparkleStar(x, y, s, d, '#fffbe0')).join('')
+        : '';
+
+    return `<svg viewBox="0 0 140 156" xmlns="http://www.w3.org/2000/svg" class="hero-svg" overflow="visible">
+        ${aura}${circle}
+        <g transform="translate(20 22)">
+        <ellipse cx="50" cy="116" rx="30" ry="5" fill="#000" opacity=".35"/>
+        <path d="M34 44 L66 44 L78 110 L22 110 Z" fill="${best === 4 ? '#c8102e' : '#b3202a'}" stroke="#1a1030" stroke-width="2"/>
+        ${best >= 3 ? `<path d="M24 104 L76 104 L78 110 L22 110 Z" fill="${c}" opacity=".9"/>` : ''}
         <rect x="38" y="84" width="10" height="26" rx="3" fill="#3a3a5a" stroke="#1a1030" stroke-width="2"/>
         <rect x="52" y="84" width="10" height="26" rx="3" fill="#3a3a5a" stroke="#1a1030" stroke-width="2"/>
         <rect x="35" y="106" width="14" height="8" rx="3" fill="#5a3a1a" stroke="#1a1030" stroke-width="2"/>
@@ -282,11 +414,14 @@ function heroSVG(equipped) {
         <circle cx="50" cy="28" r="15" fill="#ffd9b3" stroke="#1a1030" stroke-width="2"/>
         ${hasHelmet ? '' : '<path d="M35 26 C35 10 65 10 65 26 C60 18 54 16 50 20 C46 16 40 18 35 26 Z" fill="#3b2412"/>'}
         <circle cx="44" cy="30" r="2.2" fill="#1a1030"/><circle cx="56" cy="30" r="2.2" fill="#1a1030"/>
+        <circle cx="44.8" cy="29.2" r=".7" fill="#fff"/><circle cx="56.8" cy="29.2" r=".7" fill="#fff"/>
         <path d="M45 37 Q50 40 55 37" stroke="#1a1030" stroke-width="1.8" fill="none"/>
-        ${hasArmor ? place('armor', 30, 40, 40) : ''}
-        ${place('helmet', 30, 3, 40)}
-        ${place('accessory', 44, 60, 12)}
-        ${place('weapon', 58, 22, 46)}
-        ${place('shield', 2, 50, 36)}
+        ${hasArmor ? place('armor', 28, 38, 44) : ''}
+        ${place('helmet', 28, equipped && equipped.helmet && ITEMS[equipped.helmet].rarity === 4 ? -12 : 1, 44)}
+        ${place('accessory', 43, 60, 14)}
+        ${place('shield', -2, 46, 42)}
+        ${place('weapon', 56, 14, 56)}
+        </g>
+        ${rise}${front}
     </svg>`;
 }

@@ -511,9 +511,11 @@ class KanjiQuest {
     openChest(itemId, grant) {
         const chest = document.getElementById('chest');
         if (chest.classList.contains('opened')) return;
-        chest.classList.add('opening');
+        const rarity = ITEMS[itemId].rarity;
+        chest.classList.add('opening', `glow-${rarity}`);
         document.getElementById('chest-hint').classList.add('hidden');
         sfx.play('select');
+        if (rarity >= 3) this.screenFlash(rarity);
         setTimeout(() => {
             chest.classList.remove('opening');
             chest.classList.add('opened');
@@ -531,11 +533,15 @@ class KanjiQuest {
             reveal.innerHTML = `
                 <div class="reveal-card rarity-${item.rarity}">
                     <div class="reveal-rays"></div>
+                    ${item.rarity === 4 ? '<div class="reveal-pillar"></div>' : ''}
+                    <div class="reveal-badge">${rarityBadge(item.rarity)}</div>
                     <div class="reveal-icon">${itemIconSVG(itemId)}</div>
-                    <div class="reveal-rarity" style="color:${RARITIES[item.rarity].color}">${RARITIES[item.rarity].stars} ${RARITIES[item.rarity].name}</div>
+                    <div class="reveal-stars">${[...Array(item.rarity)].map((_, i) => `<span style="animation-delay:${0.35 + i * 0.18}s">★</span>`).join('')}</div>
+                    <div class="reveal-rarity" style="color:${RARITIES[item.rarity].color}">${RARITIES[item.rarity].name}</div>
                     <div class="reveal-name">${item.name}${plus ? ` +${plus}` : ''}</div>
                     <div class="reveal-slot">${SLOTS[item.slot].icon} ${SLOTS[item.slot].name}</div>
                     <div class="reveal-stats">${statText(s)}</div>
+                    <div class="reveal-power">せんとうりょく +${itemPower(s).toLocaleString()}</div>
                     <div>${note}</div>
                     ${grant.autoEquipped ? '<div class="reveal-equipped">そうびした！</div>' : ''}
                     ${!equippedNow ? `<button class="small-button" id="reveal-equip">そうびする</button>` : ''}
@@ -548,7 +554,15 @@ class KanjiQuest {
                     eqBtn.outerHTML = '<div class="reveal-equipped">そうびした！</div>';
                 });
             }
-        }, 700);
+        }, rarity >= 3 ? 1100 : 700);
+    }
+
+    // SR いじょうは がめんが ひかる
+    screenFlash(rarity) {
+        const f = document.createElement('div');
+        f.className = `screen-flash flash-${rarity}`;
+        document.body.appendChild(f);
+        setTimeout(() => f.remove(), 1500);
     }
 
     equip(itemId) {

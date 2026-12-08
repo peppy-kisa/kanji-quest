@@ -75,7 +75,7 @@ class GameStorage {
                 def += s.def;
             }
         });
-        return { atk, def, maxHp };
+        return { atk, def, maxHp, power: atk * 10 + def * 8 + maxHp * 3 };
     }
 
     static areaProgress(data, areaId) {
