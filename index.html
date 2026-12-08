@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>かんじクエスト 〜じゅくごの ゆうしゃ〜</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="stars-bg"></div>
+    <div id="app">
+        <!-- むら（トップ画面） -->
+        <div id="top-screen" class="screen active">
+            <header class="app-header">
+                <div class="title-sub">しょうがく3ねんせいの かんじ</div>
+                <h1 class="app-title">かんじクエスト</h1>
+                <div class="title-ribbon">〜 じゅくごの ゆうしゃ 〜</div>
+            </header>
+
+            <main class="top-main">
+                <div class="window hero-window">
+                    <div id="title-badge" class="title-badge hidden">🏆 でんせつの ゆうしゃ</div>
+                    <div id="top-hero" class="top-hero"></div>
+                    <div class="hero-status">
+                        <div class="hero-name-row">
+                            <button id="hero-name" class="hero-name">ゆうしゃ</button>
+                            <button id="rename-button" class="tiny-button" aria-label="なまえを かえる">✏️</button>
+                            <span id="hero-level" class="hero-level">Lv.1</span>
+                        </div>
+                        <div class="stat-row">
+                            <div class="stat">❤️ HP <b id="stat-hp">30</b></div>
+                            <div class="stat">⚔️ こうげき <b id="stat-atk">5</b></div>
+                            <div class="stat">🛡️ ぼうぎょ <b id="stat-def">1</b></div>
+                        </div>
+                        <div class="exp-bar"><div id="exp-fill" class="exp-fill"></div></div>
+                        <div id="exp-text" class="exp-text"></div>
+                        <div class="collect-row">
+                            <div>📜 おぼえた ことば <b id="mastered-count">0</b></div>
+                            <div>💎 そうび <b id="item-count">0</b></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="menu-area">
+                    <button id="adventure-button" class="big-button primary">⚔️ ぼうけんに でる</button>
+                    <div class="menu-row">
+                        <button id="equip-button" class="big-button">🛡️ そうび</button>
+                        <button id="book-button" class="big-button">📖 ずかん</button>
+                    </div>
+                </div>
+
+                <div class="footer-row">
+                    <button id="sound-button" class="small-button ghost">🔊 おと ON</button>
+                    <button id="reset-button" class="small-button ghost danger">きろくを けす</button>
+                </div>
+            </main>
+        </div>
+
+        <!-- ちず -->
+        <div id="map-screen" class="screen">
+            <header class="sub-header">
+                <button id="map-back" class="back-button">◀ むら</button>
+                <h2>🗺️ ぼうけんの ちず</h2>
+            </header>
+            <p class="map-note">モンスターを 3たい たおすと ボスに ちょうせん できるよ！</p>
+            <div id="area-list" class="area-list"></div>
+        </div>
+
+        <!-- バトル -->
+        <div id="battle-screen" class="screen">
+            <header class="battle-header">
+                <span id="battle-area-name" class="battle-area-name"></span>
+                <button id="flee-button" class="small-button ghost">🏃 にげる</button>
+            </header>
+
+            <div id="battle-stage" class="battle-stage">
+                <div class="monster-status">
+                    <div id="monster-name" class="monster-name"></div>
+                    <div class="hp-bar monster"><div id="monster-hp-fill" class="hp-fill"></div></div>
+                    <div id="monster-hp-text" class="hp-text"></div>
+                </div>
+                <div id="monster-wrap" class="monster-wrap">
+                    <div id="monster" class="monster"></div>
+                </div>
+                <div id="combo" class="combo hidden"></div>
+                <div id="hero-wrap" class="hero-wrap">
+                    <div id="battle-hero" class="battle-hero"></div>
+                    <div class="hero-bars">
+                        <div class="hp-bar hero"><div id="hero-hp-fill" class="hp-fill"></div></div>
+                        <div id="hero-hp-text" class="hp-text"></div>
+                        <div id="hero-mp" class="hero-mp"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="battle-message" class="battle-message window"></div>
+
+            <div class="window question-window">
+                <div id="question-label" class="question-label">この ことばの よみかたは？</div>
+                <div id="question-word" class="question-word"></div>
+                <div id="meaning-box" class="meaning-box hidden"></div>
+                <div id="options-container" class="options-container"></div>
+                <div class="question-actions">
+                    <button id="hint-button" class="small-button magic">✨ ヒントの まほう</button>
+                    <button id="speak-button" class="small-button" disabled>🔊 よみを きく</button>
+                </div>
+                <button id="next-button" class="big-button primary next-button hidden">つぎへ ▶</button>
+            </div>
+        </div>
+
+        <!-- けっか -->
+        <div id="result-screen" class="screen">
+            <h2 id="result-title" class="result-title">しょうり！</h2>
+            <div class="window">
+                <div id="result-summary" class="result-summary"></div>
+            </div>
+
+            <div id="chest-area" class="chest-area">
+                <button id="chest" class="chest">🎁</button>
+                <div id="chest-hint" class="chest-hint">たからばこを タップして あけよう！</div>
+                <div id="item-reveal" class="item-reveal hidden"></div>
+            </div>
+
+            <div class="window">
+                <h3 class="review-title">📜 ことばの ふりかえり <small>（おすと よみが きけるよ）</small></h3>
+                <div id="review-list" class="review-list"></div>
+            </div>
+
+            <div id="result-normal-actions" class="result-actions">
+                <button id="again-button" class="big-button primary">⚔️ もう いちど たたかう</button>
+                <div class="menu-row">
+                    <button id="result-map-button" class="big-button">🗺️ ちずへ</button>
+                    <button id="result-top-button" class="big-button">🏠 むらへ</button>
+                </div>
+            </div>
+            <button id="ending-button" class="big-button primary hidden">👑 エンディングへ</button>
+        </div>
+
+        <!-- そうび -->
+        <div id="equip-screen" class="screen">
+            <header class="sub-header">
+                <button id="equip-back" class="back-button">◀ むら</button>
+                <h2>🛡️ そうび</h2>
+            </header>
+            <div class="window equip-top">
+                <div id="equip-hero" class="equip-hero"></div>
+                <div id="equip-stats" class="equip-stats"></div>
+            </div>
+            <div id="equip-slots" class="equip-slots"></div>
+            <div id="equip-list" class="equip-list"></div>
+        </div>
+
+        <!-- ずかん -->
+        <div id="book-screen" class="screen">
+            <header class="sub-header">
+                <button id="book-back" class="back-button">◀ むら</button>
+                <h2>📖 ずかん</h2>
+            </header>
+            <div class="book-tabs">
+                <button class="book-tab active" data-tab="items">💎 そうび</button>
+                <button class="book-tab" data-tab="monsters">👾 モンスター</button>
+                <button class="book-tab" data-tab="words">📜 じゅくご</button>
+            </div>
+            <div id="book-body" class="book-body"></div>
+        </div>
+
+        <!-- エンディング -->
+        <div id="ending-screen" class="screen">
+            <div class="ending-content window">
+                <div class="ending-crown">👑</div>
+                <h2 class="ending-title">せかいに へいわが もどった！</h2>
+                <p>まおう ダークロードを たおし、</p>
+                <p>ゆうしゃ <b id="ending-name">ゆうしゃ</b> は</p>
+                <p class="ending-legend">でんせつの じゅくごマスター</p>
+                <p>として みんなに たたえられた。</p>
+                <p class="ending-small">でも ぼうけんは まだまだ つづく…<br>すべての そうびと じゅくごを あつめよう！</p>
+                <button id="ending-ok" class="big-button primary">むらへ かえる</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/items.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/sound.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
