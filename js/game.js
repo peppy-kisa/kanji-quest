@@ -56,7 +56,7 @@ class KanjiQuest {
         let hp, atk;
         if (isBoss) {
             monster = area.boss;
-            hp = Math.round(area.hp * 2.2);
+            hp = Math.round(area.hp * 1.8); // しんけいすいじゃくは じかんが かかるので すこし ひくめ
             atk = Math.round(area.atk * 1.3);
         } else {
             const idx = Math.floor(Math.random() * area.monsters.length);
@@ -76,7 +76,8 @@ class KanjiQuest {
             results: [],
             current: null,
             locked: false,
-            hintUsed: false
+            hintUsed: false,
+            mode: 'quiz'
         };
 
         const stage = document.getElementById('battle-stage');
@@ -89,10 +90,22 @@ class KanjiQuest {
         document.getElementById('monster-name').textContent = (isBoss ? '👑 ボス：' : '') + monster.name;
         document.getElementById('battle-hero').innerHTML = heroSVG(this.data.equipped);
 
+        document.getElementById('question-window').classList.remove('hidden');
+        document.getElementById('memory-board').classList.add('hidden');
+        document.getElementById('boss-gauge').classList.add('hidden');
+        if (isBoss) this.setupMemoryBattle();
+
         this.switchScreen('battle-screen');
         this.updateBattleBars();
-        this.showMessage(`${monster.name}が あらわれた！`);
-        setTimeout(() => this.nextQuestion(), 900);
+        this.showMessage(isBoss
+            ? `${monster.name}が あらわれた！ しんけいすいじゃくで しょうぶだ！`
+            : `${monster.name}が あらわれた！`);
+        const started = this.battle;
+        setTimeout(() => {
+            if (this.battle !== started) return;
+            if (this.battle.mode === 'memory') this.dealBoard();
+            else this.nextQuestion();
+        }, 1200);
     }
 
     // にがてな ことばや まだ みていない ことばが でやすい
@@ -189,7 +202,7 @@ class KanjiQuest {
         this.save();
     }
 
-    heroAttack() {
+    heroAttack(lead = 'せいかい！') {
         const b = this.battle;
         b.combo++;
         b.maxCombo = Math.max(b.maxCombo, b.combo);
@@ -210,14 +223,15 @@ class KanjiQuest {
             this.popDamage(dmg, 'monster', critical);
             this.updateBattleBars();
             this.showMessage(critical
-                ? `${b.combo}れんぞく せいかい！ かいしんの いちげき！ ${dmg}の ダメージ！`
-                : `せいかい！ ${b.monster.name}に ${dmg}の ダメージ！`);
+                ? `${lead} ${b.combo}れんぞく！ かいしんの いちげき！ ${dmg}の ダメージ！`
+                : `${lead} ${b.monster.name}に ${dmg}の ダメージ！`);
             this.updateCombo();
         }, 250);
 
         setTimeout(() => {
             if (b !== this.battle) return;
             if (b.monsterHp <= 0) this.winBattle();
+            else if (b.mode === 'memory') this.afterMatch();
             else this.nextQuestion();
         }, 1900);
     }
@@ -256,6 +270,7 @@ class KanjiQuest {
 
     useHint() {
         const b = this.battle;
+        if (b && b.mode === 'memory') { this.memoryHint(); return; }
         if (!b || b.locked || b.mp <= 0 || b.hintUsed) return;
         b.mp--;
         b.hintUsed = true;

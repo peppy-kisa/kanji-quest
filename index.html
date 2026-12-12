@@ -79,6 +79,7 @@
                     <div id="monster-name" class="monster-name"></div>
                     <div class="hp-bar monster"><div id="monster-hp-fill" class="hp-fill"></div></div>
                     <div id="monster-hp-text" class="hp-text"></div>
+                    <div id="boss-gauge" class="boss-gauge hidden"></div>
                 </div>
                 <div id="monster-wrap" class="monster-wrap">
                     <div id="monster" class="monster"></div>
@@ -96,7 +97,20 @@
 
             <div id="battle-message" class="battle-message window"></div>
 
-            <div class="window question-window">
+            <div id="memory-board" class="window memory-board hidden">
+                <div class="memory-label red">🟥 かんじ</div>
+                <div id="memory-red" class="memory-grid"></div>
+                <div class="memory-divider">⚔️</div>
+                <div class="memory-label blue">🟦 よみ</div>
+                <div id="memory-blue" class="memory-grid"></div>
+                <div class="question-actions">
+                    <button id="hint-button-memory" class="small-button magic">✨ まほう</button>
+                    <button id="speak-button-memory" class="small-button" disabled>🔊 きく</button>
+                </div>
+                <div class="memory-rule">はずれ：ゲージ +1（まえに みた よみで まちがえると +2）。いっぱいで ボスの こうげき！</div>
+            </div>
+
+            <div id="question-window" class="window question-window">
                 <div id="question-label" class="question-label">この ことばの よみかたは？</div>
                 <div id="question-word" class="question-word"></div>
                 <div id="meaning-box" class="meaning-box hidden"></div>
@@ -184,6 +198,7 @@
     <script src="js/storage.js"></script>
     <script src="js/sound.js"></script>
     <script src="js/game.js"></script>
+    <script src="js/memory.js"></script>
     <script src="js/main.js"></script>
 </body>
 </html>

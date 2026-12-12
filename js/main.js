@@ -112,7 +112,7 @@ function showMap() {
                 <div class="area-info">
                     <div class="area-name">${area.name}${prog.bossWins ? ' <span class="clear-mark">CLEAR</span>' : ''}</div>
                     <div class="area-sub">めやす Lv.${area.recommendLv}〜　おぼえた ことば ${mastered}/${words.length}</div>
-                    <div class="area-sub">ボスまで ${dots}</div>
+                    <div class="area-sub">ボスまで ${dots}　<span class="boss-rule">🃏 ボスは しんけいすいじゃく</span></div>
                 </div>
                 <div class="area-buttons">
                     <button class="area-btn fight">⚔️ たたかう</button>
@@ -364,6 +364,10 @@ function attachEventListeners() {
 
     on('hint-button', () => quest.useHint());
     on('speak-button', () => quest.playCurrentReading());
+    on('hint-button-memory', () => quest.useHint());
+    on('speak-button-memory', () => {
+        if (quest.battle && quest.battle.current) sfx.speak(quest.battle.current.reading);
+    });
     on('next-button', () => quest.nextAfterMistake());
     on('flee-button', () => quest.flee());
 

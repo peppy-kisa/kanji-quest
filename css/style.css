@@ -727,3 +727,103 @@ ruby.word-kanji rt { font-size: 1.3rem; letter-spacing: .05em; color: var(--gold
 }
 .reveal-card .reveal-slot { color: #e6dcff; }
 .reveal-card .reveal-rarity { font-weight: 900; letter-spacing: .2em; }
+
+/* =========================================================
+   ボスせん：しんけいすいじゃく
+   ========================================================= */
+.memory-board { padding: 10px; }
+.memory-label { font-weight: 900; font-size: .85rem; margin: 2px 2px 4px; letter-spacing: .1em; }
+.memory-label.red { color: #ff8a9a; }
+.memory-label.blue { color: #8fd0ff; }
+.memory-divider { text-align: center; font-size: 1rem; margin: 6px 0 2px; opacity: .8; }
+.memory-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.memory-rule { font-size: .72rem; color: #c9bdf5; text-align: center; margin-top: 8px; }
+.boss-rule { color: #ffe680; }
+
+.mcard { background: none; padding: 0; height: 74px; perspective: 600px; }
+.mcard.deal { animation: dealIn .45s cubic-bezier(.2, 1.4, .4, 1) backwards; }
+@keyframes dealIn { 0% { transform: translateY(-40px) rotate(-12deg) scale(.6); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.mcard-inner {
+    position: relative; width: 100%; height: 100%;
+    transform-style: preserve-3d; transition: transform .4s ease;
+}
+.mcard.flipped .mcard-inner, .mcard.matched .mcard-inner { transform: rotateY(180deg); }
+.mcard-back, .mcard-face {
+    position: absolute; inset: 0; border-radius: 10px;
+    -webkit-backface-visibility: hidden; backface-visibility: hidden;
+    display: flex; align-items: center; justify-content: center;
+    border: 3px solid #fff;
+    box-shadow: 0 4px 0 rgba(0,0,0,.45), 0 6px 12px rgba(0,0,0,.35);
+}
+.mcard-back span {
+    font-size: 1.6rem; font-weight: 900; color: rgba(255,255,255,.9);
+    text-shadow: 0 2px 0 rgba(0,0,0,.35);
+    width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    border: 2px solid rgba(255,255,255,.6);
+}
+.mcard.red .mcard-back {
+    background:
+        repeating-linear-gradient(45deg, rgba(255,255,255,.08) 0 6px, transparent 6px 12px),
+        linear-gradient(160deg, #ff5a6a, #a0102a);
+    border-color: #ffd0d6;
+}
+.mcard.blue .mcard-back {
+    background:
+        repeating-linear-gradient(-45deg, rgba(255,255,255,.08) 0 6px, transparent 6px 12px),
+        linear-gradient(160deg, #4fa8ff, #1a3fa0);
+    border-color: #cfe6ff;
+}
+.mcard-face {
+    transform: rotateY(180deg);
+    font-weight: 900; line-height: 1.15; padding: 2px; word-break: break-all;
+}
+.mcard.red .mcard-face {
+    background: linear-gradient(180deg, #fff4f5, #ffd0d6); color: #6a0010; border-color: #ff5a6a;
+    font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif CJK JP', serif;
+}
+.mcard.blue .mcard-face { background: linear-gradient(180deg, #f2f8ff, #cfe6ff); color: #0a2a70; border-color: #4fa8ff; }
+.mcard:not(.flipped):not(.matched):active .mcard-inner { transform: scale(.94); }
+.mcard.matched .mcard-face {
+    background: linear-gradient(180deg, #fffbe0, #ffe680); border-color: #ffcf33; color: #5a3a00;
+    box-shadow: 0 0 14px rgba(255,207,51,.8);
+    animation: matchPop .5s ease;
+}
+.mcard.matched { opacity: .75; pointer-events: none; }
+@keyframes matchPop { 40% { transform: rotateY(180deg) scale(1.15); } }
+.mcard.miss .mcard-face { animation: missShake .4s ease; border-color: #ff3d5a; }
+@keyframes missShake { 25% { transform: rotateY(180deg) translateX(-5px); } 75% { transform: rotateY(180deg) translateX(5px); } }
+.mcard.hint-glow .mcard-back { animation: hintGlow .8s ease-in-out infinite; }
+@keyframes hintGlow { 50% { box-shadow: 0 0 0 3px #fff, 0 0 22px 6px #ffe680; } }
+
+.boss-gauge { display: flex; justify-content: center; align-items: center; gap: 4px; margin-top: 4px; }
+.boss-gauge .glabel { font-size: .72rem; font-weight: 900; color: #ffe680; text-shadow: 0 1px 2px #000; margin-right: 4px; }
+.gcell { width: 20px; height: 10px; border-radius: 3px; background: rgba(0,0,0,.55); border: 1px solid rgba(255,255,255,.6); }
+.gcell.on { background: linear-gradient(180deg, #ffe680, #ff7a1a); box-shadow: 0 0 6px #ff7a1a; }
+.boss-gauge.danger .gcell.on { background: linear-gradient(180deg, #ff8a9a, #ff1a3d); box-shadow: 0 0 8px #ff1a3d; animation: blink .5s infinite; }
+.boss-gauge.bump { animation: comboPop .35s ease; }
+
+/* ボスせんでは ステージを すこし ひくく */
+#battle-screen:has(#memory-board:not(.hidden)) .battle-stage { height: 250px; }
+#battle-screen:has(#memory-board:not(.hidden)) .monster-wrap { top: 72px; }
+
+/* ボスせんを 1がめんに おさめる */
+#battle-screen:has(#memory-board:not(.hidden)) { gap: 8px; padding-top: 10px; }
+#battle-screen:has(#memory-board:not(.hidden)) .battle-stage { height: 196px; }
+#battle-screen:has(#memory-board:not(.hidden)) .monster-status { top: 6px; }
+#battle-screen:has(#memory-board:not(.hidden)) .monster-wrap { top: 66px; height: 100px; }
+#battle-screen:has(#memory-board:not(.hidden)) .monster.boss { font-size: 5rem; }
+#battle-screen:has(#memory-board:not(.hidden)) .battle-hero { width: 78px; }
+#battle-screen:has(#memory-board:not(.hidden)) .hero-bars { padding: 3px 8px; }
+#battle-screen:has(#memory-board:not(.hidden)) .battle-message { min-height: 40px; padding: 6px 12px; font-size: .9rem; }
+.memory-board { padding: 8px 10px; }
+.memory-grid { gap: 6px; }
+.mcard { height: 58px; }
+.mcard-back span { width: 34px; height: 34px; font-size: 1.2rem; }
+.memory-divider { margin: 2px 0 0; font-size: .8rem; }
+.memory-label { margin: 0 2px 3px; font-size: .78rem; }
+.memory-board .question-actions { margin-top: 8px; flex-wrap: nowrap; }
+.memory-board .question-actions .small-button { padding: 6px 10px; font-size: .85rem; }
+.memory-rule { margin-top: 6px; }
+#battle-screen:has(#memory-board:not(.hidden)) .hero-bars { flex: 0 1 150px; }
+#battle-screen:has(#memory-board:not(.hidden)) .monster-wrap { left: 62%; }
+.memory-board .question-actions .small-button { white-space: nowrap; }
