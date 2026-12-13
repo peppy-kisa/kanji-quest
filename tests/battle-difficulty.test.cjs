@@ -142,3 +142,26 @@ test('an intro click cannot spend a hint before the question or boss board is re
         assert.equal(button.disabled, true);
     }
 });
+
+test('a boss hint reveals only the selected word’s meaning, not the matching card', () => {
+    const { quest, battle } = start({ boss: true });
+    const words = Array.from({ length: 6 }, (_, i) => ({ id: i, word: `word${i}`, reading: `reading${i}`, hint: `meaning${i}` }));
+    let index = 0;
+    quest.pickWord = () => words[index++];
+    quest.dealBoard();
+    const messages = [];
+    quest.showMessage = message => messages.push(message);
+    quest.useHint();
+    assert.equal(battle.mp, 1);
+    battle.board.open.red = 0;
+    const word = battle.board.words[battle.board.red[0].pair];
+    const blue = JSON.stringify(battle.board.blue);
+    let markedCards = 0;
+    quest.cardEl = () => ({ classList: { add() { markedCards++; } } });
+    quest.useHint();
+    assert.equal(markedCards, 0);
+    assert.equal(JSON.stringify(battle.board.blue), blue);
+    assert.match(messages.at(-1), new RegExp(word.hint));
+    assert.ok(!messages.at(-1).includes(word.reading));
+    assert.equal(battle.mp, 0);
+});

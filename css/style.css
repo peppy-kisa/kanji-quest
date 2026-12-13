@@ -796,8 +796,6 @@ ruby.word-kanji rt { font-size: 1.3rem; letter-spacing: .05em; color: var(--gold
 @keyframes matchPop { 40% { transform: rotateY(180deg) scale(1.15); } }
 .mcard.miss .mcard-face { animation: missShake .4s ease; border-color: #ff3d5a; }
 @keyframes missShake { 25% { transform: rotateY(180deg) translateX(-5px); } 75% { transform: rotateY(180deg) translateX(5px); } }
-.mcard.hint-glow .mcard-back { animation: hintGlow .8s ease-in-out infinite; }
-@keyframes hintGlow { 50% { box-shadow: 0 0 0 3px #fff, 0 0 22px 6px #ffe680; } }
 
 .boss-gauge { display: flex; justify-content: center; align-items: center; gap: 4px; margin-top: 4px; }
 .boss-gauge .glabel { font-size: .72rem; font-weight: 900; color: #ffe680; text-shadow: 0 1px 2px #000; margin-right: 4px; }

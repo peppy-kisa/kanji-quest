@@ -125,7 +125,6 @@ Object.assign(KanjiQuest.prototype, {
         const blueSeenBefore = b.board.blueWasSeen;
         b.board.open = { red: null, blue: null };
         b.board.hinted = false;
-        document.querySelectorAll('.mcard.hint-glow').forEach(el => el.classList.remove('hint-glow'));
 
         const stat = this.data.wordStats[word.id] || { c: 0, w: 0, last: false };
 
@@ -227,7 +226,7 @@ Object.assign(KanjiQuest.prototype, {
         if (bump) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
     },
 
-    // ヒントの まほう：めくった あかカードの あいてを ひからせる
+    // ヒントの まほう：めくった あかカードの ことばの いみを みせる
     memoryHint() {
         const b = this.battle;
         if (!b || !b.board || b.locked || b.mp <= 0) return;
@@ -238,13 +237,11 @@ Object.assign(KanjiQuest.prototype, {
         }
         if (b.board.hinted) return;
         const pair = b.board.red[ri].pair;
-        const bi = b.board.blue.findIndex(c => c.pair === pair);
         b.mp--;
         b.board.hinted = true;
         sfx.play('magic');
-        this.cardEl('blue', bi).classList.add('hint-glow');
         const word = b.board.words[pair];
-        this.showMessage(`✨ ひかって いる カードが こたえだよ！（いみ：${word.hint}）`);
+        this.showMessage(`✨ ことばの いみ：${word.hint}`);
         this.updateBattleBars();
         this.updateMemoryHint();
     },
