@@ -22,59 +22,74 @@ const AREAS = [
         bg: 'linear-gradient(180deg,#6ec6ff 0%,#a8e6a1 60%,#5c9e4f 100%)',
         hp: 38, atk: 6, exp: 3, winExp: 10,
         monsters: [
-            { id: 'm1a', name: 'グリーンワーム', emoji: '🐛', filter: 'none' },
-            { id: 'm1b', name: 'ビッグラット', emoji: '🐀', filter: 'none' },
-            { id: 'm1c', name: 'ワイルドボア', emoji: '🐗', filter: 'none' }
+            { id: 'm1a', name: 'グリーンワーム', emoji: '🐛', filter: 'none', sprite: 'm1a-green-worm.webp' },
+            { id: 'm1b', name: 'ビッグラット', emoji: '🐀', filter: 'none', sprite: 'm1b-big-rat.webp' },
+            { id: 'm1c', name: 'ワイルドボア', emoji: '🐗', filter: 'none', sprite: 'm1c-wild-boar.webp' }
         ],
-        boss: { id: 'b1', name: 'キングウルフ', emoji: '🐺', filter: 'drop-shadow(0 0 10px #ffd54a)' }
+        boss: { id: 'b1', name: 'キングウルフ', emoji: '🐺', filter: 'drop-shadow(0 0 10px #ffd54a)', sprite: 'b1-king-wolf.webp' }
     },
     {
         id: 2, name: 'まよいの もり', icon: '🌲', recommendLv: 4,
         bg: 'linear-gradient(180deg,#1f4d2b 0%,#2f7a3e 55%,#173d20 100%)',
         hp: 100, atk: 12, exp: 5, winExp: 20,
         monsters: [
-            { id: 'm2a', name: 'マッシュルン', emoji: '🍄', filter: 'none' },
-            { id: 'm2b', name: 'フォレストスパイダー', emoji: '🕷️', filter: 'drop-shadow(0 0 6px #7dff7d)' },
-            { id: 'm2c', name: 'ナイトオウル', emoji: '🦉', filter: 'none' }
+            { id: 'm2a', name: 'マッシュルン', emoji: '🍄', filter: 'none', sprite: 'm2a-mushroom.webp' },
+            { id: 'm2b', name: 'フォレストスパイダー', emoji: '🕷️', filter: 'drop-shadow(0 0 6px #7dff7d)', sprite: 'm2b-forest-spider.webp' },
+            { id: 'm2c', name: 'ナイトオウル', emoji: '🦉', filter: 'none', sprite: 'm2c-night-owl.webp' }
         ],
-        boss: { id: 'b2', name: 'トレントロード', emoji: '🌳', filter: 'drop-shadow(0 0 12px #9dff6b) saturate(1.4)' }
+        boss: { id: 'b2', name: 'トレントロード', emoji: '🌳', filter: 'drop-shadow(0 0 12px #9dff6b)', sprite: 'b2-treant-lord.webp' }
     },
     {
         id: 3, name: 'こおりの どうくつ', icon: '🧊', recommendLv: 7,
         bg: 'linear-gradient(180deg,#0d2b4a 0%,#2c6e9e 60%,#a7dcf5 100%)',
         hp: 180, atk: 20, exp: 8, winExp: 35,
         monsters: [
-            { id: 'm3a', name: 'アイスバット', emoji: '🦇', filter: 'hue-rotate(180deg) drop-shadow(0 0 6px #8fe3ff)' },
-            { id: 'm3b', name: 'ペンギンナイト', emoji: '🐧', filter: 'none' },
-            { id: 'm3c', name: 'スノーゴーレム', emoji: '⛄', filter: 'drop-shadow(0 0 6px #ffffff)' }
+            { id: 'm3a', name: 'アイスバット', emoji: '🦇', filter: 'drop-shadow(0 0 6px #8fe3ff)', sprite: 'm3a-ice-bat.webp' },
+            { id: 'm3b', name: 'ペンギンナイト', emoji: '🐧', filter: 'none', sprite: 'm3b-penguin-knight.webp' },
+            { id: 'm3c', name: 'スノーゴーレム', emoji: '⛄', filter: 'drop-shadow(0 0 6px #ffffff)', sprite: 'm3c-snow-golem.webp' }
         ],
-        boss: { id: 'b3', name: 'フロストマンモス', emoji: '🦣', filter: 'hue-rotate(170deg) drop-shadow(0 0 14px #8fe3ff)' }
+        boss: { id: 'b3', name: 'フロストマンモス', emoji: '🦣', filter: 'drop-shadow(0 0 14px #8fe3ff)', sprite: 'b3-frost-mammoth.webp' }
     },
     {
         id: 4, name: 'ほのおの かざん', icon: '🌋', recommendLv: 10,
         bg: 'linear-gradient(180deg,#2a0a05 0%,#8a1f0c 55%,#ff7a1a 100%)',
         hp: 300, atk: 32, exp: 12, winExp: 55,
         monsters: [
-            { id: 'm4a', name: 'サラマンダー', emoji: '🦎', filter: 'hue-rotate(-80deg) saturate(2) drop-shadow(0 0 6px #ff7a1a)' },
-            { id: 'm4b', name: 'マグマスコーピオン', emoji: '🦂', filter: 'drop-shadow(0 0 8px #ff3d00)' },
-            { id: 'm4c', name: 'ほのおの オーガ', emoji: '👹', filter: 'drop-shadow(0 0 8px #ff7a1a)' }
+            { id: 'm4a', name: 'サラマンダー', emoji: '🦎', filter: 'drop-shadow(0 0 6px #ff7a1a)', sprite: 'm4a-salamander.webp' },
+            { id: 'm4b', name: 'マグマスコーピオン', emoji: '🦂', filter: 'drop-shadow(0 0 8px #ff3d00)', sprite: 'm4b-magma-scorpion.webp' },
+            { id: 'm4c', name: 'ほのおの オーガ', emoji: '👹', filter: 'drop-shadow(0 0 8px #ff7a1a)', sprite: 'm4c-fire-ogre.webp' }
         ],
-        boss: { id: 'b4', name: 'ボルケーノドラゴン', emoji: '🐉', filter: 'hue-rotate(-110deg) saturate(1.8) drop-shadow(0 0 16px #ff5a1a)' }
+        boss: { id: 'b4', name: 'ボルケーノドラゴン', emoji: '🐉', filter: 'drop-shadow(0 0 16px #ff5a1a)', sprite: 'b4-volcano-dragon.webp' }
     },
     {
         id: 5, name: 'やみの まおうじょう', icon: '🏰', recommendLv: 13,
         bg: 'linear-gradient(180deg,#05010f 0%,#2a0f4a 55%,#4b1a6e 100%)',
         hp: 450, atk: 46, exp: 16, winExp: 80,
         monsters: [
-            { id: 'm5a', name: 'スケルトンナイト', emoji: '💀', filter: 'drop-shadow(0 0 8px #b98cff)' },
-            { id: 'm5b', name: 'シャドウゴースト', emoji: '👻', filter: 'invert(1) hue-rotate(200deg) drop-shadow(0 0 8px #b98cff)' },
-            { id: 'm5c', name: 'ヴァンパイア', emoji: '🧛', filter: 'drop-shadow(0 0 8px #ff3d6e)' }
+            { id: 'm5a', name: 'スケルトンナイト', emoji: '💀', filter: 'drop-shadow(0 0 8px #b98cff)', sprite: 'm5a-skeleton-knight.webp' },
+            { id: 'm5b', name: 'シャドウゴースト', emoji: '👻', filter: 'drop-shadow(0 0 8px #b98cff)', sprite: 'm5b-shadow-ghost.webp' },
+            { id: 'm5c', name: 'ヴァンパイア', emoji: '🧛', filter: 'drop-shadow(0 0 8px #ff3d6e)', sprite: 'm5c-vampire.webp' }
         ],
-        boss: { id: 'b5', name: 'まおう ダークロード', emoji: '👿', filter: 'drop-shadow(0 0 18px #c066ff) saturate(1.5)' }
+        boss: { id: 'b5', name: 'まおう ダークロード', emoji: '👿', filter: 'drop-shadow(0 0 18px #c066ff)', sprite: 'b5-dark-lord.webp' }
     }
 ];
 
 const BOSS_UNLOCK_WINS = 3; // ボスに ちょうせん するために たおす モンスターの かず
+
+function renderMonsterVisual(target, monster) {
+    target.textContent = monster.emoji;
+    if (!monster.sprite) return;
+
+    const image = document.createElement('img');
+    image.className = 'monster-sprite';
+    image.alt = ''; // モンスターの 名前や ボスラベルは べつに 表示する
+    image.draggable = false;
+    image.addEventListener('error', () => {
+        if (image.parentNode === target) target.textContent = monster.emoji;
+    }, { once: true });
+    target.replaceChildren(image);
+    image.src = `assets/monsters/samples/${monster.sprite}`;
+}
 
 // --- そうびの なまえ ---
 const THEME_WORDS = {

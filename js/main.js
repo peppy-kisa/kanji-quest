@@ -116,9 +116,10 @@ function showMap() {
                 </div>
                 <div class="area-buttons">
                     <button class="area-btn fight">⚔️ たたかう</button>
-                    <button class="area-btn boss" ${bossReady ? '' : 'disabled'}>${bossReady ? `${area.boss.emoji} ボス` : '🔒 ボス'}</button>
+                    <button class="area-btn boss" ${bossReady ? '' : 'disabled'}>${bossReady ? '<span></span> ボス' : '🔒 ボス'}</button>
                 </div>`;
             card.querySelector('.fight').addEventListener('click', () => { sfx.play('select'); quest.startBattle(area.id, false); });
+            if (bossReady) renderMonsterVisual(card.querySelector('.area-btn.boss span'), area.boss);
             card.querySelector('.boss').addEventListener('click', () => {
                 if (!bossReady) return;
                 sfx.play('select');
@@ -263,9 +264,10 @@ function renderBook() {
                 const n = d.monstersDefeated[m.id] || 0;
                 const cell = document.createElement('div');
                 cell.className = 'book-cell monster-cell' + (n ? '' : ' unknown') + (m === area.boss ? ' boss' : '');
-                cell.innerHTML = `<div class="book-monster" style="filter:${n ? m.filter : 'brightness(0)'}">${m.emoji}</div>
+                cell.innerHTML = `<div class="book-monster" style="filter:${n ? m.filter : 'brightness(0)'}"></div>
                     <div class="book-name">${n ? m.name : '？？？'}</div>
                     <div class="book-count">${n ? `${n}かい たおした` : area.name}</div>`;
+                renderMonsterVisual(cell.querySelector('.book-monster'), m);
                 grid.appendChild(cell);
             });
         });

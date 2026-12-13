@@ -84,7 +84,7 @@ class KanjiQuest {
         stage.style.background = area.bg;
         document.getElementById('battle-area-name').textContent = `${area.icon} ${area.name}`;
         const mEl = document.getElementById('monster');
-        mEl.textContent = monster.emoji;
+        renderMonsterVisual(mEl, monster);
         mEl.style.filter = monster.filter;
         mEl.className = 'monster' + (isBoss ? ' boss' : '');
         document.getElementById('monster-name').textContent = (isBoss ? '👑 ボス：' : '') + monster.name;
@@ -477,7 +477,7 @@ class KanjiQuest {
         title.className = 'result-title ' + (r.win ? 'win' : 'lose');
 
         const lines = [];
-        lines.push(`<div class="result-line">${b.monster.emoji} ${b.monster.name}${r.win ? 'を たおした！' : 'に まけてしまった…'}</div>`);
+        lines.push(`<div class="result-line"><span></span> ${b.monster.name}${r.win ? 'を たおした！' : 'に まけてしまった…'}</div>`);
         lines.push(`<div class="result-line">せいかい <b>${r.correct}</b> / ${r.total}もん　さいだい れんぞく <b>${r.maxCombo}</b></div>`);
         if (r.perfect) lines.push('<div class="result-line perfect">🌟 パーフェクト！ EXP 1.5ばい ＆ たからばこが かがやいている！</div>');
         lines.push(`<div class="result-line">けいけんち <b>+${r.exp}</b> EXP</div>`);
@@ -487,7 +487,9 @@ class KanjiQuest {
         }
         if (r.unlocked) lines.push(`<div class="result-line unlock">🗺️ あたらしい エリア「${r.unlocked.name}」へ いけるように なった！</div>`);
         if (!r.win) lines.push('<div class="result-line">まちがえた ことばを おぼえて、また ちょうせん しよう！</div>');
-        document.getElementById('result-summary').innerHTML = lines.join('');
+        const summary = document.getElementById('result-summary');
+        summary.innerHTML = lines.join('');
+        renderMonsterVisual(summary.querySelector('.result-line > span'), b.monster);
 
         // たからばこ
         const chestArea = document.getElementById('chest-area');

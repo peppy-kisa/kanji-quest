@@ -200,6 +200,8 @@ button:disabled { cursor: not-allowed; opacity: .45; }
 .monster-wrap { position: absolute; top: 60px; left: 50%; transform: translateX(-50%); width: 160px; height: 140px; display: flex; justify-content: center; align-items: center; }
 .monster { font-size: 6.5rem; line-height: 1; animation: monsterIdle 2s ease-in-out infinite; user-select: none; }
 .monster.boss { font-size: 8rem; }
+.monster-sprite { width: 1.55em; height: 1.55em; object-fit: contain; vertical-align: middle; }
+.monster > .monster-sprite { display: block; width: 140px; height: 140px; }
 @keyframes monsterIdle { 50% { transform: translateY(-8px) scale(1.03); } }
 .monster.hit { animation: monsterHit .5s ease; }
 @keyframes monsterHit {
@@ -442,6 +444,7 @@ ruby.word-kanji rt { font-size: 1.3rem; letter-spacing: .05em; color: var(--gold
 .monster-cell { padding: 8px 2px; }
 .monster-cell.boss { border-color: #ff5a6a; }
 .book-monster { font-size: 2.4rem; line-height: 1.2; }
+.book-monster > .monster-sprite { width: 1.2em; height: 1.2em; }
 .monster-cell.unknown .book-monster { opacity: .5; }
 .book-count { font-size: .6rem; color: #c9bdf5; }
 .word-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
@@ -486,6 +489,7 @@ ruby.word-kanji rt { font-size: 1.3rem; letter-spacing: .05em; color: var(--gold
     .battle-stage { height: 270px; }
     .monster { font-size: 5.5rem; }
     .monster.boss { font-size: 6.5rem; }
+    .monster > .monster-sprite { width: 120px; height: 120px; }
     .option-button { font-size: 1.15rem; padding: 14px 6px; }
     .area-icon { font-size: 2rem; }
 }
@@ -812,6 +816,8 @@ ruby.word-kanji rt { font-size: 1.3rem; letter-spacing: .05em; color: var(--gold
 #battle-screen:has(#memory-board:not(.hidden)) .monster-status { top: 6px; }
 #battle-screen:has(#memory-board:not(.hidden)) .monster-wrap { top: 66px; height: 100px; }
 #battle-screen:has(#memory-board:not(.hidden)) .monster.boss { font-size: 5rem; }
+#battle-screen:has(#memory-board:not(.hidden)) .monster-wrap:has(.monster-sprite) { top: 99px; height: 90px; }
+#battle-screen:has(#memory-board:not(.hidden)) .monster > .monster-sprite { width: 90px; height: 90px; }
 #battle-screen:has(#memory-board:not(.hidden)) .battle-hero { width: 78px; }
 #battle-screen:has(#memory-board:not(.hidden)) .hero-bars { padding: 3px 8px; }
 #battle-screen:has(#memory-board:not(.hidden)) .battle-message { min-height: 40px; padding: 6px 12px; font-size: .9rem; }
