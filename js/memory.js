@@ -44,6 +44,7 @@ Object.assign(KanjiQuest.prototype, {
             red: redOrder.map(i => ({ pair: i, matched: false, seen: false })),
             blue: blueOrder.map(i => ({ pair: i, matched: false, seen: false })),
             open: { red: null, blue: null },
+            missedIds: new Set(),
             hinted: false
         };
         b.boardCount++;
@@ -133,7 +134,7 @@ Object.assign(KanjiQuest.prototype, {
             redCard.matched = blueCard.matched = true;
             this.cardEl('red', ri).classList.add('matched');
             this.cardEl('blue', bi).classList.add('matched');
-            const missed = word._missed === b.boardCount;
+            const missed = b.board.missedIds.has(word.id);
             stat.c++;
             stat.last = true;
             this.data.wordStats[word.id] = stat;
@@ -152,7 +153,7 @@ Object.assign(KanjiQuest.prototype, {
             b.mistakes++;
             if (blueSeenBefore) {
                 // まえに みた よみを えらんだ ＝ よみの まちがい として きろく
-                word._missed = b.boardCount;
+                b.board.missedIds.add(word.id);
                 stat.w++;
                 stat.last = false;
                 this.data.wordStats[word.id] = stat;
@@ -229,7 +230,7 @@ Object.assign(KanjiQuest.prototype, {
     // ヒントの まほう：めくった あかカードの あいてを ひからせる
     memoryHint() {
         const b = this.battle;
-        if (!b || b.locked || b.mp <= 0) return;
+        if (!b || !b.board || b.locked || b.mp <= 0) return;
         const ri = b.board.open.red;
         if (ri === null) {
             this.showMessage('さきに あかい カードを めくってから まほうを つかおう！', true);
@@ -253,6 +254,6 @@ Object.assign(KanjiQuest.prototype, {
         const btn = document.getElementById('hint-button-memory');
         if (!b || !btn) return;
         btn.textContent = `✨ まほう（のこり ${b.mp}）`;
-        btn.disabled = b.mp <= 0 || (b.board && b.board.hinted);
+        btn.disabled = !b.board || b.mp <= 0 || b.board.hinted;
     }
 });

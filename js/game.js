@@ -1,4 +1,12 @@
 // ===== バトル と ゲームの すすみかた =====
+const MIN_BATTLE_CORRECT = 5;
+const CRITICAL_COMBO = 3;
+const BATTLE_HINT_LIMIT = 1;
+
+function heroDamage(atk, combo, roll) {
+    return Math.max(1, Math.round(atk * (0.85 + roll * 0.3) * (combo >= CRITICAL_COMBO ? 1.6 : 1)));
+}
+
 class KanjiQuest {
     constructor() {
         this.words = {};        // { areaId: [ことば...] }
@@ -66,12 +74,19 @@ class KanjiQuest {
             atk = Math.round(area.atk * scale);
         }
 
+        // Keep the area's base HP, but survive the strongest possible first four hits.
+        let minHp = 1;
+        for (let combo = 1; combo < MIN_BATTLE_CORRECT; combo++) {
+            minHp += heroDamage(stats.atk, combo, 1);
+        }
+        hp = Math.max(hp, minHp);
+
         this.battle = {
             area, isBoss, monster,
             monsterHp: hp, monsterMaxHp: hp, monsterAtk: atk,
             heroHp: stats.maxHp, heroMaxHp: stats.maxHp,
             heroAtk: stats.atk, heroDef: stats.def,
-            mp: 3, combo: 0, maxCombo: 0,
+            mp: BATTLE_HINT_LIMIT, combo: 0, maxCombo: 0,
             usedIds: new Set(),
             results: [],
             current: null,
@@ -94,6 +109,7 @@ class KanjiQuest {
         document.getElementById('memory-board').classList.add('hidden');
         document.getElementById('boss-gauge').classList.add('hidden');
         if (isBoss) this.setupMemoryBattle();
+        else this.updateHintButton();
 
         this.switchScreen('battle-screen');
         this.updateBattleBars();
@@ -206,9 +222,12 @@ class KanjiQuest {
         const b = this.battle;
         b.combo++;
         b.maxCombo = Math.max(b.maxCombo, b.combo);
-        const critical = b.combo >= 3;
-        let dmg = Math.round(b.heroAtk * (0.85 + Math.random() * 0.3) * (critical ? 1.6 : 1));
-        dmg = Math.max(1, dmg);
+        const critical = b.combo >= CRITICAL_COMBO;
+        const rolledDamage = heroDamage(b.heroAtk, b.combo, Math.random());
+        const remaining = MIN_BATTLE_CORRECT - b.results.filter(r => r.isCorrect).length;
+        // A boss pair can deal damage without counting as correct after a recorded mistake.
+        const heldAtOne = remaining > 0 && rolledDamage >= b.monsterHp;
+        const dmg = heldAtOne ? b.monsterHp - 1 : rolledDamage;
         b.monsterHp = Math.max(0, b.monsterHp - dmg);
 
         sfx.play('correct');
@@ -220,9 +239,11 @@ class KanjiQuest {
             this.slashEffect(critical);
             const m = document.getElementById('monster');
             m.classList.remove('hit'); void m.offsetWidth; m.classList.add('hit');
-            this.popDamage(dmg, 'monster', critical);
+            if (dmg > 0) this.popDamage(dmg, 'monster', critical);
             this.updateBattleBars();
-            this.showMessage(critical
+            this.showMessage(heldAtOne
+                ? `${lead} たおすには あと ${remaining}${b.mode === 'memory' ? 'くみ' : 'もん'} せいかいしよう！`
+                : critical
                 ? `${lead} ${b.combo}れんぞく！ かいしんの いちげき！ ${dmg}の ダメージ！`
                 : `${lead} ${b.monster.name}に ${dmg}の ダメージ！`);
             this.updateCombo();
@@ -271,7 +292,7 @@ class KanjiQuest {
     useHint() {
         const b = this.battle;
         if (b && b.mode === 'memory') { this.memoryHint(); return; }
-        if (!b || b.locked || b.mp <= 0 || b.hintUsed) return;
+        if (!b || !b.current || b.locked || b.mp <= 0 || b.hintUsed) return;
         b.mp--;
         b.hintUsed = true;
         sfx.play('magic');
@@ -293,7 +314,7 @@ class KanjiQuest {
         const b = this.battle;
         const btn = document.getElementById('hint-button');
         btn.textContent = `✨ ヒントの まほう（のこり ${b.mp}）`;
-        btn.disabled = b.mp <= 0 || b.hintUsed;
+        btn.disabled = !b.current || b.mp <= 0 || b.hintUsed;
     }
 
     playCurrentReading() {
@@ -318,7 +339,7 @@ class KanjiQuest {
         hFill.style.width = `${hPct}%`;
         hFill.classList.toggle('danger', hPct <= 30);
         document.getElementById('hero-hp-text').textContent = `HP ${b.heroHp} / ${b.heroMaxHp}`;
-        document.getElementById('hero-mp').textContent = '🔷'.repeat(b.mp) + '▫️'.repeat(3 - b.mp);
+        document.getElementById('hero-mp').textContent = '🔷'.repeat(b.mp) + '▫️'.repeat(BATTLE_HINT_LIMIT - b.mp);
     }
 
     updateCombo() {
